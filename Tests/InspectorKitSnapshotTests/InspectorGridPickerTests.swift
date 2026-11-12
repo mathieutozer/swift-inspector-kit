@@ -125,6 +125,31 @@ final class InspectorGridPickerTests: XCTestCase {
     XCTAssertEqual(InspectorGridNavigation.columns(fitting: 20, minimumWidth: 68, spacing: 6), 1)
   }
 
+  func testAGivenColumnCountOverridesTheFit() {
+    // Three portrait tiles across whatever the width, never fewer than one.
+    XCTAssertEqual(
+      InspectorGridNavigation.columns(fixed: 3, fitting: 296, minimumWidth: 68, spacing: 6), 3)
+    XCTAssertEqual(
+      InspectorGridNavigation.columns(fixed: 0, fitting: 296, minimumWidth: 68, spacing: 6), 1)
+    XCTAssertEqual(
+      InspectorGridNavigation.columns(fixed: nil, fitting: 296, minimumWidth: 68, spacing: 6), 4)
+  }
+
+  func testTheEstimatedHeightFollowsAGivenColumnCount() {
+    func picker(columns: Int?) -> InspectorGridPicker<Int> {
+      InspectorGridPicker(
+        items: (0..<4).map {
+          InspectorPickerItem(id: $0, title: "\($0)", visual: .icon("sun.max"))
+        },
+        selection: nil, width: 200, maxGridHeight: 300, columns: columns, onPick: { _ in })
+    }
+    // Three fit by width (one row of three, one of one); two a row makes two full rows; four
+    // a row makes one.
+    XCTAssertEqual(picker(columns: nil).estimatedHeight(fieldHeight: 22), 22 + 8 + 54 * 2 + 8 + 4)
+    XCTAssertEqual(picker(columns: 2).estimatedHeight(fieldHeight: 22), 22 + 8 + 54 * 2 + 8 + 4)
+    XCTAssertEqual(picker(columns: 4).estimatedHeight(fieldHeight: 22), 22 + 8 + 54 + 4)
+  }
+
   func testImageCellsTakeTheGridsAspectRatio() {
     // 4:3 by default; a host passes its images' own, such as 2:3 poses or 1:1 faces.
     XCTAssertEqual(InspectorPickerCell<Int>.imageHeight(width: 72, aspectRatio: 4.0 / 3.0), 54)

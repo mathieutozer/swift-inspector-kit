@@ -29,6 +29,9 @@ public struct InspectorGridPicker<ID: Hashable>: View {
   private let width: CGFloat
   private let maxGridHeight: CGFloat
   private let imageAspectRatio: CGFloat
+  private let fixedColumns: Int?
+  private let customTitle: String
+  private let customIcon: String?
   private let footnote: String?
   private let freeText: InspectorPickerFreeText?
   private let searchEdge: VerticalEdge
@@ -53,6 +56,8 @@ public struct InspectorGridPicker<ID: Hashable>: View {
   ///   - maxGridHeight: Beyond this the grid scrolls.
   ///   - imageAspectRatio: Width over height of image cells: 4:3 by default; pass the
   ///     images' own (2:3 for portraits, 1 for squares) so they show whole.
+  ///   - columns: Cells a row whatever the width; `nil` fits as many as the cells' minimum
+  ///     width allows.
   ///   - footnote: A quiet hint under the grid ("Or type any angle…"); `nil` for none.
   ///   - freeText: When the query matches nothing, the grid gives way to this one row,
   ///     which hands the typed text on; `nil` shows "No matches" instead.
@@ -60,6 +65,8 @@ public struct InspectorGridPicker<ID: Hashable>: View {
   ///     `.bottom` below it, with the filter and footer reversed around the grid too.
   ///   - onPick: Called with the picked item's id, or `nil` for "None".
   ///   - onCustom: Shows a "Custom…" button in the footer that calls this.
+  ///   - customTitle: The footer button's title for `onCustom` ("New Item…").
+  ///   - customIcon: Its SF Symbol; `nil` for none.
   ///   - onCancel: Called when the user presses Escape.
   public init(
     items: [InspectorPickerItem<ID>],
@@ -70,11 +77,14 @@ public struct InspectorGridPicker<ID: Hashable>: View {
     width: CGFloat,
     maxGridHeight: CGFloat = 300,
     imageAspectRatio: CGFloat = 4.0 / 3.0,
+    columns: Int? = nil,
     footnote: String? = nil,
     freeText: InspectorPickerFreeText? = nil,
     searchEdge: VerticalEdge = .top,
     onPick: @escaping (ID?) -> Void,
     onCustom: (() -> Void)? = nil,
+    customTitle: String = "Custom…",
+    customIcon: String? = "pencil.line",
     onCancel: @escaping () -> Void = {}
   ) {
     self.items = items
@@ -85,6 +95,9 @@ public struct InspectorGridPicker<ID: Hashable>: View {
     self.width = width
     self.maxGridHeight = maxGridHeight
     self.imageAspectRatio = imageAspectRatio
+    self.fixedColumns = columns
+    self.customTitle = customTitle
+    self.customIcon = customIcon
     self.footnote = footnote
     self.freeText = freeText
     self.searchEdge = searchEdge
@@ -100,7 +113,8 @@ public struct InspectorGridPicker<ID: Hashable>: View {
 
   private var columns: Int {
     InspectorGridNavigation.columns(
-      fitting: width, minimumWidth: metrics.minimumWidth, spacing: metrics.spacing)
+      fixed: fixedColumns, fitting: width, minimumWidth: metrics.minimumWidth,
+      spacing: metrics.spacing)
   }
 
   private var cellWidth: CGFloat {
@@ -323,7 +337,7 @@ public struct InspectorGridPicker<ID: Hashable>: View {
       }
       Spacer(minLength: 0)
       if let onCustom {
-        InspectorButton("Custom…", icon: "pencil.line", action: onCustom)
+        InspectorButton(customTitle, icon: customIcon, action: onCustom)
       }
     }
     .padding(searchEdge == .top ? .top : .bottom, 4)

@@ -26,8 +26,12 @@ import SwiftUI
 /// ```
 ///
 /// The card is always the pill's width plus a 10pt inset either side; the grid fits
-/// as many columns as that allows. On macOS it floats in a borderless child panel, so
-/// it isn't clipped by the inspector's scroll view. It opens downward, unless it
+/// as many columns as that allows, or the host's `columns`.
+///
+/// A host can draw its own field in place of the pill (a taller row with a picture and a
+/// line about the value): the field stays in view and the card opens just below it at its
+/// width, or above it when there's more room there. On macOS it floats in a borderless child
+/// panel, so it isn't clipped by the inspector's scroll view. It opens downward, unless it
 /// wouldn't fit below the pill and there's more room above: then it opens upward with
 /// the search at the bottom, still over the pill. On iOS it's a popover, which picks
 /// its own direction.
@@ -43,6 +47,12 @@ public struct InspectorPickerField<ID: Hashable>: View {
   private let placeholderIcon: String?
   private let footnote: String?
   private let freeText: InspectorPickerFreeText?
+  private let imageAspectRatio: CGFloat
+  private let columns: Int?
+  private let customTitle: String
+  private let customIcon: String?
+  /// The host's field in place of the pill; `nil` draws the pill.
+  private let field: AnyView?
 
   @Environment(\.design) private var ds
   @State private var pillWidth: CGFloat = 0
@@ -71,6 +81,10 @@ public struct InspectorPickerField<ID: Hashable>: View {
   ///   - footnote: A quiet hint under the popover's grid; `nil` for none.
   ///   - freeText: The row offered when the query matches nothing; the popover closes,
   ///     then its `onPick` runs with the typed text.
+  ///   - imageAspectRatio: Width over height of the grid's image cells (4:3 by default).
+  ///   - columns: Cells a row in the grid; `nil` fits as many as the width allows.
+  ///   - customTitle: The title of the footer button `onCustom` adds ("New Item…").
+  ///   - customIcon: That button's SF Symbol; `nil` for none.
   public init(
     _ label: String? = nil,
     selection: Binding<ID?>,
@@ -82,7 +96,61 @@ public struct InspectorPickerField<ID: Hashable>: View {
     onCustom: (() -> Void)? = nil,
     placeholderIcon: String? = nil,
     footnote: String? = nil,
-    freeText: InspectorPickerFreeText? = nil
+    freeText: InspectorPickerFreeText? = nil,
+    imageAspectRatio: CGFloat = 4.0 / 3.0,
+    columns: Int? = nil,
+    customTitle: String = "Custom…",
+    customIcon: String? = "pencil.line"
+  ) {
+    self.init(
+      label, selection: selection, items: items, placeholder: placeholder,
+      searchPrompt: searchPrompt, categories: categories, allowsNone: allowsNone,
+      onCustom: onCustom, placeholderIcon: placeholderIcon, footnote: footnote,
+      freeText: freeText, imageAspectRatio: imageAspectRatio, columns: columns,
+      customTitle: customTitle, customIcon: customIcon, field: nil)
+  }
+
+  /// A picker drawn as the host's `field` instead of the pill: clicking it opens the card
+  /// just below it (above when there's more room there), as wide as the field, and the field
+  /// stays in view. The parameters are as the pill's; there is no label column.
+  public init<Field: View>(
+    selection: Binding<ID?>,
+    items: [InspectorPickerItem<ID>],
+    searchPrompt: String = "Search",
+    categories: [String] = [],
+    allowsNone: Bool = false,
+    onCustom: (() -> Void)? = nil,
+    footnote: String? = nil,
+    imageAspectRatio: CGFloat = 4.0 / 3.0,
+    columns: Int? = nil,
+    customTitle: String = "Custom…",
+    customIcon: String? = "pencil.line",
+    @ViewBuilder field: () -> Field
+  ) {
+    self.init(
+      nil, selection: selection, items: items, placeholder: "", searchPrompt: searchPrompt,
+      categories: categories, allowsNone: allowsNone, onCustom: onCustom, placeholderIcon: nil,
+      footnote: footnote, freeText: nil, imageAspectRatio: imageAspectRatio, columns: columns,
+      customTitle: customTitle, customIcon: customIcon, field: AnyView(field()))
+  }
+
+  private init(
+    _ label: String?,
+    selection: Binding<ID?>,
+    items: [InspectorPickerItem<ID>],
+    placeholder: String,
+    searchPrompt: String,
+    categories: [String],
+    allowsNone: Bool,
+    onCustom: (() -> Void)?,
+    placeholderIcon: String?,
+    footnote: String?,
+    freeText: InspectorPickerFreeText?,
+    imageAspectRatio: CGFloat,
+    columns: Int?,
+    customTitle: String,
+    customIcon: String?,
+    field: AnyView?
   ) {
     self.label = label
     self._selection = selection
@@ -95,6 +163,11 @@ public struct InspectorPickerField<ID: Hashable>: View {
     self.placeholderIcon = placeholderIcon
     self.footnote = footnote
     self.freeText = freeText
+    self.imageAspectRatio = imageAspectRatio
+    self.columns = columns
+    self.customTitle = customTitle
+    self.customIcon = customIcon
+    self.field = field
   }
 
   /// A picker whose value is always set — no "None" button, and the placeholder only
@@ -126,12 +199,35 @@ public struct InspectorPickerField<ID: Hashable>: View {
   }
 
   /// The pill's width plus the inset either side, so the search field covers the pill
-  /// exactly. The grid fits as many columns as that width allows.
+  /// exactly; a host's field's own width, the card sitting flush below it. The grid fits as
+  /// many columns as that width allows, or the host's `columns`.
   private var cardWidth: CGFloat {
-    pillWidth + 2 * Self.popoverInset
+    field == nil ? pillWidth + 2 * Self.popoverInset : pillWidth
   }
 
+  /// The gap between a host's field and the card below or above it.
+  static var fieldGap: CGFloat { 8 }
+
   public var body: some View {
+    if let field {
+      Button(action: present) { field }
+        .buttonStyle(.plain)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pillWidth = $0 }
+        #if os(macOS)
+          .background(InspectorPopoutAnchor(presenter: presenter, content: popoverCard))
+        #else
+          .popover(isPresented: $isPresented) {
+            grid()
+              .padding(Self.popoverInset)
+              .presentationCompactAdaptation(.popover)
+          }
+        #endif
+    } else {
+      labeledPill
+    }
+  }
+
+  private var labeledPill: some View {
     HStack(spacing: ds.spacing.sm) {
       if let label {
         Text(label)
@@ -207,6 +303,8 @@ public struct InspectorPickerField<ID: Hashable>: View {
       categories: categories,
       allowsNone: allowsNone,
       width: cardWidth - 2 * Self.popoverInset,
+      imageAspectRatio: imageAspectRatio,
+      columns: columns,
       footnote: footnote,
       freeText: freeText.map { freeText in
         var row = freeText
@@ -227,6 +325,8 @@ public struct InspectorPickerField<ID: Hashable>: View {
           onCustom()
         }
       },
+      customTitle: customTitle,
+      customIcon: customIcon,
       onCancel: dismiss)
   }
 
@@ -253,7 +353,7 @@ public struct InspectorPickerField<ID: Hashable>: View {
       presenter.present(
         popoverCard, width: cardWidth,
         height: grid().estimatedHeight(fieldHeight: fieldHeight) + 2 * Self.popoverInset,
-        inset: Self.popoverInset)
+        inset: field == nil ? Self.popoverInset : Self.fieldGap, coversField: field == nil)
     #else
       isPresented = true
     #endif

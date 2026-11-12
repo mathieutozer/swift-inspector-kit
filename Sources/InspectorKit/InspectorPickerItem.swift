@@ -161,4 +161,13 @@ enum InspectorGridNavigation {
   static func columns(fitting width: CGFloat, minimumWidth: CGFloat, spacing: CGFloat) -> Int {
     max(1, Int((width + spacing) / (minimumWidth + spacing)))
   }
+
+  /// `fixed` cells a row when the host gives a count (never fewer than one), else as many as
+  /// fit, as ``columns(fitting:minimumWidth:spacing:)``.
+  static func columns(
+    fixed: Int?, fitting width: CGFloat, minimumWidth: CGFloat, spacing: CGFloat
+  ) -> Int {
+    if let fixed { return max(1, fixed) }
+    return columns(fitting: width, minimumWidth: minimumWidth, spacing: spacing)
+  }
 }

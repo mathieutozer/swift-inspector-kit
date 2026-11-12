@@ -45,6 +45,26 @@ final class InspectorPopoutPlacementTests: XCTestCase {
     XCTAssertEqual(place(pill(y: 300), card: CGSize(width: 220, height: 333)).direction, .up)
   }
 
+  func testBesideTheFieldTheCardOpensBelowItAtItsWidthWithAGap() {
+    // A tall custom field keeps showing: the card hangs 8pt under it,
+    // flush with its leading edge.
+    let row = CGRect(x: 400, y: 600, width: 320, height: 65)
+    let placement = InspectorPopoutPlacement.place(
+      anchorFrame: row, cardSize: CGSize(width: 320, height: 300), inset: 8, coversField: false,
+      visibleFrame: screen)
+    XCTAssertEqual(placement.direction, .down)
+    XCTAssertEqual(placement.corner, CGPoint(x: 400, y: 592))
+  }
+
+  func testBesideTheFieldWithoutRoomBelowTheCardOpensAboveIt() {
+    let row = CGRect(x: 400, y: 100, width: 320, height: 65)
+    let placement = InspectorPopoutPlacement.place(
+      anchorFrame: row, cardSize: CGSize(width: 320, height: 300), inset: 8, coversField: false,
+      visibleFrame: screen)
+    XCTAssertEqual(placement.direction, .up)
+    XCTAssertEqual(placement.corner, CGPoint(x: 400, y: 173))
+  }
+
   func testWhenNeitherSideFitsTheCardTakesTheSideWithMoreRoom() {
     let tall = CGSize(width: 220, height: 900)
     XCTAssertEqual(place(pill(y: 600), card: tall).direction, .down)

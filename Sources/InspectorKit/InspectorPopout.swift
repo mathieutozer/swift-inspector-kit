@@ -40,16 +40,18 @@
     ///   - content: The card for the direction it opens in.
     ///   - width: The card's width.
     ///   - height: The most the card is expected to need, which decides the direction.
-    ///   - inset: How far the card's corner sits out from the control's.
+    ///   - inset: How far the card's corner sits out from the control's; beside it, the gap.
+    ///   - coversField: Whether the card lies over the control or beside it (see
+    ///     ``InspectorPopoutPlacement``).
     func present(
       _ content: (InspectorPopoutDirection) -> AnyView, width: CGFloat, height: CGFloat,
-      inset: CGFloat
+      inset: CGFloat, coversField: Bool = true
     ) {
       guard panel == nil, let anchorView, let parent = anchorView.window else { return }
       let anchorFrame = parent.convertToScreen(anchorView.convert(anchorView.bounds, to: nil))
       placement = InspectorPopoutPlacement.place(
         anchorFrame: anchorFrame, cardSize: CGSize(width: width, height: height), inset: inset,
-        visibleFrame: parent.screen?.visibleFrame)
+        coversField: coversField, visibleFrame: parent.screen?.visibleFrame)
       let content = content(placement.direction)
       let corner = placement.corner
 
