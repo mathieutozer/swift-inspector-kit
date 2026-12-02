@@ -1,0 +1,18 @@
+# Swift / SwiftPM build artifacts
+.build/
+DerivedData/
+*.xcuserstate
+**/xcuserdata/
+
+# macOS
+.DS_Store
+
+# Tuist: generated output and caches. Run `make example` to regenerate.
+Example/Tuist/.build/
+Example/Derived/
+Example/*.xcodeproj
+Example/*.xcworkspace
+Derived/
+*.xcodeproj
+Package.resolved
+Example/Tuist/Package.resolved
