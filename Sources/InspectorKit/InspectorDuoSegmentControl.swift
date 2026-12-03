@@ -11,6 +11,7 @@ public struct InspectorDuoSegmentControl: View {
   let onChange: (String) -> Void
 
   @Environment(\.design) var ds
+  @Environment(\.inspectorStyle) private var style
 
   public init(selection: String, options: [String], onChange: @escaping (String) -> Void) {
     self.selection = selection
@@ -19,6 +20,20 @@ public struct InspectorDuoSegmentControl: View {
   }
 
   public var body: some View {
+    if style.isFluid {
+      InspectorFluidSegments(
+        selection: selection, options: options, height: ds.spacing.inspectorControlHeight,
+        onSelect: onChange
+      ) { option, isSelected in
+        Text(option)
+          .font(ds.typography.inspectorSmall(11, weight: isSelected ? .medium : .regular))
+      }
+    } else {
+      classic
+    }
+  }
+
+  private var classic: some View {
     HStack(spacing: 0) {
       ForEach(options, id: \.self) { option in
         let isSelected = selection == option

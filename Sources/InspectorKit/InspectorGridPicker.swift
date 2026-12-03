@@ -293,8 +293,8 @@ public struct InspectorGridPicker<ID: Hashable>: View {
       freeText.onPick(text)
     } label: {
       HStack(spacing: 8) {
-        RoundedRectangle(cornerRadius: 3)
-          .fill(ds.colors.inspectorFieldBackground)
+        Color.clear
+          .inspectorWell(.tile(3), classic: ds.colors.inspectorFieldBackground)
           .frame(width: 40, height: 30)
           .overlay(
             Image(systemName: freeText.systemImage)
@@ -429,6 +429,7 @@ struct InspectorPickerCell<ID: Hashable>: View {
   var imageAspectRatio: CGFloat = 4.0 / 3.0
 
   @Environment(\.design) private var ds
+  @Environment(\.inspectorStyle) private var style
 
   /// An image cell's height at `width` for an aspect ratio of width over height.
   static func imageHeight(width: CGFloat, aspectRatio: CGFloat) -> CGFloat {
@@ -476,6 +477,10 @@ struct InspectorPickerCell<ID: Hashable>: View {
             isSelected ? ds.colors.accent : Color.primary.opacity(0.1),
             lineWidth: isSelected ? 2 : 0.5)
         )
+        .shadow(
+          color: style.isFluid && isSelected
+            ? ds.colors.accent.opacity(0.6 * InspectorFluid.glow) : .clear,
+          radius: 5 * InspectorFluid.glow)
         .overlay(alignment: .topLeading) {
           if let badge = item.badge {
             InspectorPickerBadgeView(badge: badge).padding(3)
@@ -493,8 +498,10 @@ struct InspectorPickerCell<ID: Hashable>: View {
       }
       .frame(width: 30, height: 30)
     case .icon(let systemName):
-      RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
-        .fill(isSelected ? ds.colors.accent : ds.colors.inspectorFieldBackground)
+      Color.clear
+        .inspectorChoice(
+          .tile(ds.radius.inspectorFieldCornerRadius), isOn: isSelected,
+          classic: isSelected ? ds.colors.accent : ds.colors.inspectorFieldBackground)
         .frame(width: width, height: 40)
         .overlay(
           Image(systemName: systemName)
@@ -534,10 +541,7 @@ struct InspectorPickerSearchField: View {
     .frame(maxWidth: .infinity, alignment: .leading)
     .frame(height: ds.spacing.inspectorFieldContentMinHeight + 2 * ds.spacing.inspectorFieldVerticalPadding)
     .padding(.horizontal, ds.spacing.inspectorFieldHorizontalPadding)
-    .background(
-      RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
-        .fill(ds.colors.inspectorFieldBackground)
-    )
+    .inspectorWell(classic: ds.colors.inspectorFieldBackground)
   }
 
   @ViewBuilder

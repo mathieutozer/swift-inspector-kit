@@ -57,10 +57,9 @@ public struct VisualAspectPicker: View {
             .padding(.vertical, 6)
             .padding(.horizontal, 8)
             .frame(width: 58, height: 60)
-            .background(
-              RoundedRectangle(cornerRadius: 6)
-                .fill(isSelected ? ds.colors.accent : ds.colors.inspectorFieldBackground)
-            )
+            .inspectorChoice(
+              .tile(6), isOn: isSelected,
+              classic: isSelected ? ds.colors.accent : ds.colors.inspectorFieldBackground)
             .foregroundStyle(isSelected ? Color.white : ds.colors.textPrimary)
           }
           .buttonStyle(.plain)

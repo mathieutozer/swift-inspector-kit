@@ -12,10 +12,7 @@ public struct InspectorPlusButtonLabel: View {
       .font(.system(size: 9, weight: .bold))
       .foregroundStyle(ds.colors.textSecondary)
       .frame(width: 18, height: 18)
-      .background(
-        Circle()
-          .fill(ds.colors.inspectorFieldBackground)
-      )
+      .inspectorGlass(.round, classic: ds.colors.inspectorFieldBackground)
   }
 }
 

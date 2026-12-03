@@ -48,17 +48,8 @@ public struct InspectorTextField: View {
       }
       .padding(.horizontal, ds.spacing.inspectorFieldHorizontalPadding)
       .padding(.vertical, ds.spacing.inspectorFieldVerticalPadding)
-      .background(
-        RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
-          .fill(ds.colors.inspectorFieldBackground)
-      )
-      .overlay(
-        RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
-          .strokeBorder(
-            isFocused ? ds.colors.accent : Color.clear,
-            lineWidth: isFocused ? 1.5 : 0.0
-          )
-      )
+      .inspectorWell(classic: ds.colors.inspectorFieldBackground)
+      .inspectorFocusRing(isFocused)
     }
   }
 }

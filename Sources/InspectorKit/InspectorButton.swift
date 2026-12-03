@@ -57,6 +57,7 @@ public struct InspectorButtonStyle: ButtonStyle {
   let role: ButtonRole?
   let isIconOnly: Bool
   @Environment(\.design) var ds
+  @Environment(\.inspectorStyle) private var style
 
   /// The button's fill and glyph color. An icon-only destructive button (a row's trash) is a
   /// quiet gray glyph with no fill, as the spec draws it: the red is kept for a destructive
@@ -81,17 +82,58 @@ public struct InspectorButtonStyle: ButtonStyle {
     let horizontalPadding = isIconOnly ? 0.0 : ds.spacing.inspectorFieldHorizontalPadding
     let verticalPadding = isIconOnly ? 0.0 : ds.spacing.inspectorFieldVerticalPadding
 
-    configuration.label
-      .foregroundStyle(foregroundColor)
-      .padding(.horizontal, horizontalPadding)
-      .padding(.vertical, verticalPadding)
-      .frame(width: isIconOnly ? 24 : nil, height: isIconOnly ? 20 : nil)
-      .background(
-        RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
-          .fill(backgroundFill)
-      )
-      .contentShape(Rectangle())
-      .opacity(configuration.isPressed ? 0.7 : 1.0)
+    if style.isFluid {
+      fluidBody(configuration, foreground: foregroundColor, isBare: backgroundFill == .clear)
+    } else {
+      configuration.label
+        .foregroundStyle(foregroundColor)
+        .padding(.horizontal, horizontalPadding)
+        .padding(.vertical, verticalPadding)
+        .frame(width: isIconOnly ? 24 : nil, height: isIconOnly ? 20 : nil)
+        .background(
+          RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
+            .fill(backgroundFill)
+        )
+        .contentShape(Rectangle())
+        .opacity(configuration.isPressed ? 0.7 : 1.0)
+    }
+  }
+
+  /// Glass that floats: clear for a plain button, tinted for a prominent or destructive one;
+  /// a bare glyph (a row's trash) stays bare. Presses in and springs back.
+  private func fluidBody(_ configuration: Configuration, foreground: Color, isBare: Bool)
+    -> some View
+  {
+    let isDestructive = role == .destructive
+    let glassTint: Color? =
+      switch (isDestructive, isProminent) {
+      case (true, true): Color.red
+      case (true, false): Color.red.opacity(0.18)
+      case (false, true): tint ?? ds.colors.accent
+      case (false, false): nil
+      }
+    return configuration.label
+      .foregroundStyle(foreground)
+      .padding(.horizontal, isIconOnly ? 0 : ds.spacing.inspectorFieldHorizontalPadding + 2)
+      .padding(.vertical, isIconOnly ? 0 : ds.spacing.inspectorFieldVerticalPadding)
+      .frame(width: isIconOnly ? 24 : nil, height: isIconOnly ? 22 : nil)
+      .contentShape(Capsule())
+      .modifier(FluidButtonSurface(isBare: isBare, tint: glassTint))
+      .scaleEffect(configuration.isPressed ? 0.94 : 1)
+      .animation(InspectorFluid.quick, value: configuration.isPressed)
+  }
+}
+
+private struct FluidButtonSurface: ViewModifier {
+  let isBare: Bool
+  let tint: Color?
+
+  func body(content: Content) -> some View {
+    if isBare {
+      content
+    } else {
+      content.inspectorGlass(.field, tint: tint, interactive: true, classic: nil)
+    }
   }
 }
 

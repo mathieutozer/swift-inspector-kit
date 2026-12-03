@@ -10,6 +10,7 @@ public struct InspectorOptionButton: View {
   let action: () -> Void
   
   @Environment(\.design) var ds
+  @Environment(\.inspectorStyle) private var style
 
   // SF Symbol Initializer
   public init(
@@ -60,17 +61,19 @@ public struct InspectorOptionButton: View {
       .frame(maxWidth: .infinity)
       .frame(height: 38)
       .padding(.vertical, 4)
-      .background(
-        RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
-          .fill(isSelected ? ds.colors.accent : ds.colors.inspectorFieldBackground)
-      )
+      .inspectorChoice(
+          .tile(ds.radius.inspectorFieldCornerRadius), isOn: isSelected,
+          classic: isSelected ? ds.colors.accent : ds.colors.inspectorFieldBackground)
       .foregroundStyle(isSelected ? Color.white : ds.colors.textSecondary)
       .overlay(
         RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
-          .stroke(isSelected ? Color.clear : ds.colors.inspectorFieldBorder, lineWidth: 1)
+          .stroke(
+            isSelected || style.isFluid ? Color.clear : ds.colors.inspectorFieldBorder,
+            lineWidth: 1)
       )
     }
-    .buttonStyle(.plain)
+    .inspectorPlainButtonStyle()
+    .animation(style.isFluid ? InspectorFluid.quick : nil, value: isSelected)
   }
 }
 

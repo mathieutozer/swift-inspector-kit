@@ -27,6 +27,7 @@ public struct InspectorSegmentControl<T: Hashable, Content: View>: View {
   let content: (T) -> Content
 
   @Environment(\.design) var ds
+  @Environment(\.inspectorStyle) private var style
 
   public init(
     selection: Binding<T>,
@@ -39,6 +40,16 @@ public struct InspectorSegmentControl<T: Hashable, Content: View>: View {
   }
 
   public var body: some View {
+    if style.isFluid && !InspectorMetrics.isTouch {
+      InspectorFluidSegments(
+        selection: selection, options: options, onSelect: { selection = $0 }
+      ) { option, _ in content(option) }
+    } else {
+      classic
+    }
+  }
+
+  private var classic: some View {
     HStack(spacing: 2) {
       ForEach(options, id: \.self) { option in
         let isSelected = selection == option

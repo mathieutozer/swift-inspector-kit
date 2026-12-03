@@ -187,7 +187,7 @@ public struct ReferenceTile<Thumbnail: View>: View {
       }
       .foregroundStyle(foreground)
       .frame(width: 27, height: 16)
-      .background(RoundedRectangle(cornerRadius: 4).fill(fill))
+      .modifier(SwitchSurface(state: item.state, fill: fill))
       .overlay(
         RoundedRectangle(cornerRadius: 4)
           .strokeBorder(
@@ -201,6 +201,25 @@ public struct ReferenceTile<Thumbnail: View>: View {
     .help(item.help)
     .accessibilityLabel(glyph == .text ? "Send text" : "Send image")
     .accessibilityValue(item.state == .on ? "On" : "Off")
+  }
+}
+
+/// A send switch's surface: classic is a flat fill; fluid sinks when off and rises lit (accent,
+/// or warning over the limit) when on.
+private struct SwitchSurface: ViewModifier {
+  let state: ReferenceTileSwitch.State
+  let fill: Color
+  @Environment(\.design) private var ds
+
+  func body(content: Content) -> some View {
+    switch state {
+    case .on, .overLimit, .off:
+      content.inspectorChoice(
+        .tile(4), isOn: state != .off,
+        tint: state == .overLimit ? ds.colors.warning : nil, classic: fill)
+    case .unavailable:
+      content.background(RoundedRectangle(cornerRadius: 4).fill(fill))
+    }
   }
 }
 

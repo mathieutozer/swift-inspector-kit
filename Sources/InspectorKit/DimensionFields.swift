@@ -81,10 +81,9 @@ public struct DimensionFields: View {
         .buttonStyle(.plain)
         .padding(.vertical, ds.spacing.inspectorFieldVerticalPadding)
         .padding(.horizontal, ds.spacing.inspectorFieldVerticalPadding + 2)
-        .background(
-          RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
-            .fill(isAspectRatioLocked ? ds.colors.accent : ds.colors.inspectorFieldBackground)
-        )
+        .inspectorChoice(
+          .field, isOn: isAspectRatioLocked,
+          classic: isAspectRatioLocked ? ds.colors.accent : ds.colors.inspectorFieldBackground)
         .foregroundStyle(isAspectRatioLocked ? Color.white : ds.colors.textSecondary)
         .overlay(
           RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
@@ -102,10 +101,7 @@ public struct DimensionFields: View {
         .buttonStyle(.plain)
         .padding(.vertical, ds.spacing.inspectorFieldVerticalPadding)
         .padding(.horizontal, ds.spacing.inspectorFieldVerticalPadding + 2)
-        .background(
-          RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
-            .fill(ds.colors.inspectorFieldBackground)
-        )
+        .inspectorWell(classic: ds.colors.inspectorFieldBackground)
         .foregroundStyle(ds.colors.textSecondary)
         .overlay(
           RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)

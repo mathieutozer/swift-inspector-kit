@@ -10,6 +10,7 @@ public struct InspectorToggleChip: View {
   let action: () -> Void
 
   @Environment(\.design) var ds
+  @Environment(\.inspectorStyle) private var style
 
   public init(_ title: String, isSelected: Bool, action: @escaping () -> Void) {
     self.title = title
@@ -24,17 +25,19 @@ public struct InspectorToggleChip: View {
         .foregroundStyle(isSelected ? Color.white : ds.colors.textSecondary)
         .padding(.horizontal, ds.spacing.sm)
         .padding(.vertical, ds.spacing.inspectorFieldVerticalPadding)
-        .background(
-          Capsule()
-            .fill(isSelected ? ds.colors.accent : ds.colors.inspectorFieldBackground)
-        )
+        .inspectorChoice(
+          .round, isOn: isSelected,
+          classic: isSelected ? ds.colors.accent : ds.colors.inspectorFieldBackground)
         .overlay(
           Capsule()
-            .stroke(isSelected ? Color.clear : ds.colors.inspectorFieldBorder, lineWidth: 1)
+            .stroke(
+              isSelected || style.isFluid ? Color.clear : ds.colors.inspectorFieldBorder,
+              lineWidth: 1)
         )
         .contentShape(Capsule())
     }
-    .buttonStyle(.plain)
+    .inspectorPlainButtonStyle()
+    .animation(style.isFluid ? InspectorFluid.quick : nil, value: isSelected)
   }
 }
 

@@ -58,16 +58,7 @@ public struct DebouncedTextEditor: View {
               .allowsHitTesting(false)
           }
         }
-        .background(ds.colors.inspectorFieldBackground)
-        .cornerRadius(ds.radius.inspectorFieldCornerRadius)
-        .overlay(
-          RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
-            .strokeBorder(
-              validationMessage != nil
-                ? ds.colors.warning : (isFocused ? ds.colors.accent : ds.colors.inspectorFieldBorder),
-              lineWidth: isFocused || validationMessage != nil ? 1.5 : 0.5
-            )
-        )
+        .modifier(EditorSurface(isFocused: isFocused, isInvalid: validationMessage != nil))
         .onAppear { localText = storeValue }
         .onChange(of: storeValue) { _, newValue in
           if !isFocused { localText = newValue }
@@ -103,6 +94,37 @@ public struct DebouncedTextEditor: View {
           .font(.system(size: 10, weight: .medium))
           .foregroundStyle(ds.colors.warning)
       }
+    }
+  }
+}
+
+/// The editor's well and its ring: classic is a filled rounded rectangle with a hairline
+/// that turns accent (or warning) and thicker; fluid is a sunk well with a glowing ring only
+/// while it has the keyboard or needs a look.
+private struct EditorSurface: ViewModifier {
+  let isFocused: Bool
+  let isInvalid: Bool
+  @Environment(\.design) private var ds
+  @Environment(\.inspectorStyle) private var style
+
+  func body(content: Content) -> some View {
+    if style.isFluid {
+      content
+        .inspectorWell(.editor, classic: ds.colors.inspectorFieldBackground)
+        .inspectorFocusRing(
+          isFocused || isInvalid, .editor, color: isInvalid ? ds.colors.warning : nil)
+    } else {
+      content
+        .background(ds.colors.inspectorFieldBackground)
+        .cornerRadius(ds.radius.inspectorFieldCornerRadius)
+        .overlay(
+          RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
+            .strokeBorder(
+              isInvalid
+                ? ds.colors.warning : (isFocused ? ds.colors.accent : ds.colors.inspectorFieldBorder),
+              lineWidth: isFocused || isInvalid ? 1.5 : 0.5
+            )
+        )
     }
   }
 }

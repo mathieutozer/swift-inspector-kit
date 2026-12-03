@@ -190,17 +190,8 @@ public struct ColorFillRow: View {
         }
         .padding(.horizontal, ds.spacing.inspectorFieldHorizontalPadding)
         .padding(.vertical, ds.spacing.inspectorFieldVerticalPadding)
-        .background(
-          RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
-            .fill(ds.colors.inspectorFieldBackground)
-        )
-        .overlay(
-          RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
-            .strokeBorder(
-              isHexFocused ? ds.colors.accent : Color.clear,
-              lineWidth: isHexFocused ? 1.5 : 0.0
-            )
-        )
+        .inspectorWell(classic: ds.colors.inspectorFieldBackground)
+        .inspectorFocusRing(isHexFocused)
         .frame(width: 110)
 
         // 4. Opacity Stepper Field

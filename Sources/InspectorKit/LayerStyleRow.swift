@@ -35,10 +35,7 @@ public struct LayerStyleRow: View {
     }
     .padding(.horizontal, ds.spacing.inspectorFieldHorizontalPadding)
     .padding(.vertical, ds.spacing.inspectorFieldVerticalPadding)
-    .background(
-      RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
-        .fill(ds.colors.inspectorFieldBackground)
-    )
+    .inspectorWell(classic: ds.colors.inspectorFieldBackground)
     .overlay(
       RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
         .strokeBorder(Color.clear, lineWidth: 0.0)

@@ -55,6 +55,8 @@ enum FillEditorSnapshotHarness {
       Color.clear
       card
         .environment(\.design, pinnedDesign)
+        // The references are the classic look; the fluid one (macOS 26+) isn't recorded yet.
+        .inspectorStyle(.classic)
         .compositingGroup()
         .shadow(
           color: FillEditorImage.popoverShadow.color,

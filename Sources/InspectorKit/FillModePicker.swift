@@ -26,6 +26,7 @@ public struct FillModePicker: View {
   let onChange: (FillEditorMode) -> Void
 
   @Environment(\.design) var ds
+  @Environment(\.inspectorStyle) private var style
 
   public init(selection: FillEditorMode, onChange: @escaping (FillEditorMode) -> Void) {
     self.selection = selection
@@ -33,6 +34,20 @@ public struct FillModePicker: View {
   }
 
   public var body: some View {
+    if style.isFluid {
+      InspectorFluidSegments(
+        selection: selection, options: FillEditorMode.allCases, segmentWidth: 44, height: 22,
+        onSelect: onChange
+      ) { mode, _ in
+        Image(systemName: mode.symbolName).font(.system(size: 12, weight: .medium))
+      }
+      .fixedSize()
+    } else {
+      classic
+    }
+  }
+
+  private var classic: some View {
     HStack(spacing: 2) {
       ForEach(FillEditorMode.allCases, id: \.self) { mode in
         let isSelected = selection == mode

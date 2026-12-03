@@ -49,10 +49,23 @@ public struct GenerateButton: View {
       Label(label, systemImage: icon)
         .frame(maxWidth: .infinity)
     }
-    .buttonStyle(.borderedProminent)
+    .modifier(GenerateButtonStyle())
     .tint(tint)
     .controlSize(.small)
     .disabled(disabled)
+  }
+}
+
+/// `.borderedProminent`, or Liquid Glass's prominent button in the fluid look.
+private struct GenerateButtonStyle: ViewModifier {
+  @Environment(\.inspectorStyle) private var style
+
+  func body(content: Content) -> some View {
+    if style.isFluid, #available(macOS 26, iOS 26, *) {
+      content.buttonStyle(.glassProminent)
+    } else {
+      content.buttonStyle(.borderedProminent)
+    }
   }
 }
 

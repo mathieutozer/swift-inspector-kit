@@ -30,6 +30,9 @@
     private var placement = InspectorPopoutPlacement(direction: .down, corner: .zero, width: 0)
 
     var isPresented: Bool { panel != nil }
+    /// The look the card is drawn in (the opening control's), which decides how its shadow
+    /// is drawn.
+    var style = InspectorStyle.automatic
 
     /// Length of the fade in and of the fade out.
     private static let fadeDuration: TimeInterval = 0.16
@@ -55,7 +58,7 @@
       let content = content(placement.direction)
       let corner = placement.corner
 
-      let hostingView = NSHostingView(rootView: PopoutRoot(content: content, onResize: nil))
+      let hostingView = NSHostingView(rootView: PopoutRoot(content: content, isFluid: style.isFluid, onResize: nil))
       hostingView.sizingOptions = []
       let panel = PopoutPanel(
         contentRect: NSRect(x: corner.x, y: corner.y, width: width, height: 1),
@@ -73,7 +76,7 @@
       panel.cardInsets = PopoutRoot.shadowMargin
       self.panel = panel
       self.hostingView = hostingView
-      hostingView.rootView = PopoutRoot(content: content) { [weak self] size in
+      hostingView.rootView = PopoutRoot(content: content, isFluid: style.isFluid) { [weak self] size in
         self?.resize(to: size)
       }
       resize(to: hostingView.fittingSize)
@@ -93,7 +96,8 @@
     func update(_ content: (InspectorPopoutDirection) -> AnyView) {
       guard let hostingView else { return }
       let onResize = hostingView.rootView.onResize
-      hostingView.rootView = PopoutRoot(content: content(placement.direction), onResize: onResize)
+      hostingView.rootView = PopoutRoot(
+        content: content(placement.direction), isFluid: style.isFluid, onResize: onResize)
     }
 
     /// Fades the panel out. `restoringFocus` hands key status back to the parent
@@ -136,22 +140,33 @@
   /// with the shadow margin, which drives the panel's frame.
   struct PopoutRoot: View {
     let content: AnyView
+    /// A glass card draws its own shadow, and flattening it into a group would stop the
+    /// glass seeing what's behind it.
+    var isFluid = false
     let onResize: ((CGSize) -> Void)?
 
     /// Room around the card for the shadow (radius 15, 8pt down) to fade out in.
     static let shadowMargin = EdgeInsets(top: 16, leading: 24, bottom: 32, trailing: 24)
 
     var body: some View {
-      content
-        .fixedSize(horizontal: false, vertical: true)
-        .compositingGroup()
-        .shadow(
-          color: FillEditorImage.popoverShadow.color,
-          radius: FillEditorImage.popoverShadow.radius,
-          y: FillEditorImage.popoverShadow.y)
+      card
         .padding(Self.shadowMargin)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { onResize?($0) }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    @ViewBuilder private var card: some View {
+      if isFluid {
+        content.fixedSize(horizontal: false, vertical: true)
+      } else {
+        content
+          .fixedSize(horizontal: false, vertical: true)
+          .compositingGroup()
+          .shadow(
+            color: FillEditorImage.popoverShadow.color,
+            radius: FillEditorImage.popoverShadow.radius,
+            y: FillEditorImage.popoverShadow.y)
+      }
     }
   }
 

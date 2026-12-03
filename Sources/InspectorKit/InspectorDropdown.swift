@@ -96,10 +96,7 @@ public struct InspectorDropdown: View {
       .frame(minHeight: ds.spacing.inspectorFieldContentMinHeight)
       .padding(.horizontal, ds.spacing.inspectorFieldHorizontalPadding)
       .padding(.vertical, ds.spacing.inspectorFieldVerticalPadding)
-      .background(
-        RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
-          .fill(ds.colors.inspectorFieldBackground)
-      )
+      .inspectorWell(classic: ds.colors.inspectorFieldBackground)
       // Make the whole pill — including transparent padding and the spacer — the
       // hit target, not just the text/icon glyphs.
       .contentShape(RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius))

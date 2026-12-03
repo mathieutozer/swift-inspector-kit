@@ -55,6 +55,7 @@ public struct InspectorPickerField<ID: Hashable>: View {
   private let field: AnyView?
 
   @Environment(\.design) private var ds
+  @Environment(\.inspectorStyle) private var style
   @State private var pillWidth: CGFloat = 0
   #if os(macOS)
     @State private var presenter = InspectorPopoutPresenter()
@@ -263,10 +264,7 @@ public struct InspectorPickerField<ID: Hashable>: View {
       .frame(height: ds.spacing.inspectorFieldContentMinHeight + 2 * ds.spacing.inspectorFieldVerticalPadding)
       .padding(.leading, leadingPadding)
       .padding(.trailing, ds.spacing.inspectorFieldHorizontalPadding)
-      .background(
-        RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
-          .fill(ds.colors.inspectorFieldBackground)
-      )
+      .inspectorWell(classic: ds.colors.inspectorFieldBackground)
       .contentShape(RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius))
     }
     .buttonStyle(.plain)
@@ -337,11 +335,9 @@ public struct InspectorPickerField<ID: Hashable>: View {
       AnyView(
         grid(searchEdge: direction.searchEdge)
           .padding(Self.popoverInset)
-          .background(
-            RoundedRectangle(cornerRadius: ds.radius.inspectorPopoverCornerRadius)
-              .fill(ds.colors.surface)
-          )
+          .inspectorGlass(.card, classic: ds.colors.surface)
           .environment(\.design, ds)
+          .environment(\.inspectorStyle, style)
       )
     }
   #endif
@@ -350,6 +346,7 @@ public struct InspectorPickerField<ID: Hashable>: View {
     #if os(macOS)
       let fieldHeight =
         ds.spacing.inspectorFieldContentMinHeight + 2 * ds.spacing.inspectorFieldVerticalPadding
+      presenter.style = style
       presenter.present(
         popoverCard, width: cardWidth,
         height: grid().estimatedHeight(fieldHeight: fieldHeight) + 2 * Self.popoverInset,

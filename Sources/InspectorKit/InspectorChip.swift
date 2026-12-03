@@ -64,10 +64,7 @@ public struct InspectorChip: View {
       }
       .padding(.horizontal, ds.spacing.xs)
       .padding(.vertical, 2)
-      .background(
-        RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
-          .fill(ds.colors.inspectorFieldBackground)
-      )
+      .inspectorWell(classic: ds.colors.inspectorFieldBackground)
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)

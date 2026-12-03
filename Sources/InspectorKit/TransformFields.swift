@@ -183,10 +183,9 @@ public struct TransformFields: View {
         .buttonStyle(.plain)
         .padding(.vertical, ds.spacing.inspectorFieldVerticalPadding)
         .padding(.horizontal, ds.spacing.inspectorFieldVerticalPadding + 2)
-        .background(
-          RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
-            .fill(isFlippedHorizontal ? ds.colors.accent : ds.colors.inspectorFieldBackground)
-        )
+        .inspectorChoice(
+          .field, isOn: isFlippedHorizontal,
+          classic: isFlippedHorizontal ? ds.colors.accent : ds.colors.inspectorFieldBackground)
         .overlay(
           RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
             .strokeBorder(isFlippedHorizontal ? ds.colors.accent : Color.clear, lineWidth: 0.0)
@@ -209,10 +208,9 @@ public struct TransformFields: View {
         .buttonStyle(.plain)
         .padding(.vertical, ds.spacing.inspectorFieldVerticalPadding)
         .padding(.horizontal, ds.spacing.inspectorFieldVerticalPadding + 2)
-        .background(
-          RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
-            .fill(isFlippedVertical ? ds.colors.accent : ds.colors.inspectorFieldBackground)
-        )
+        .inspectorChoice(
+          .field, isOn: isFlippedVertical,
+          classic: isFlippedVertical ? ds.colors.accent : ds.colors.inspectorFieldBackground)
         .overlay(
           RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
             .strokeBorder(isFlippedVertical ? ds.colors.accent : Color.clear, lineWidth: 0.0)

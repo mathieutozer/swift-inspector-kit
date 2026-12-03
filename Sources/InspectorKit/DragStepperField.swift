@@ -116,17 +116,8 @@ public struct DragStepperField: View {
     .padding(.leading, ds.spacing.inspectorFieldHorizontalPadding)
     .padding(.trailing, showStepper ? 3 : ds.spacing.inspectorFieldHorizontalPadding)
     .padding(.vertical, ds.spacing.inspectorFieldVerticalPadding)
-    .background(
-      RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
-        .fill(ds.colors.inspectorFieldBackground)
-    )
-    .overlay(
-      RoundedRectangle(cornerRadius: ds.radius.inspectorFieldCornerRadius)
-        .strokeBorder(
-          textFieldFocused ? ds.colors.accent : Color.clear,
-          lineWidth: textFieldFocused ? 1.5 : 0.0
-        )
-    )
+    .inspectorWell(classic: ds.colors.inspectorFieldBackground)
+    .inspectorFocusRing(textFieldFocused)
     .contentShape(Rectangle())
     .overlay {
       if labelContent == nil && !textFieldFocused {
