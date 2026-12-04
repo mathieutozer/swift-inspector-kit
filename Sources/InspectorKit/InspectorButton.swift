@@ -58,6 +58,7 @@ public struct InspectorButtonStyle: ButtonStyle {
   let isIconOnly: Bool
   @Environment(\.design) var ds
   @Environment(\.inspectorStyle) private var style
+  @Environment(\.inspectorButtonHeight) private var buttonHeight
 
   /// The button's fill and glyph color. An icon-only destructive button (a row's trash) is a
   /// quiet gray glyph with no fill, as the spec draws it: the red is kept for a destructive
@@ -99,8 +100,10 @@ public struct InspectorButtonStyle: ButtonStyle {
     }
   }
 
-  /// Glass that floats: clear for a plain button, tinted for a prominent or destructive one;
-  /// a bare glyph (a row's trash) stays bare. Presses in and springs back.
+  /// Glass that floats: clear for a plain button, tinted for a prominent or destructive one
+  /// (an icon-only destructive one, a row's trash, is clear glass with its gray glyph, like the
+  /// buttons beside it). An icon-only button is a circle, a labelled one a capsule, both
+  /// `inspectorButtonHeight` tall when a host sets it. Presses in and springs back.
   private func fluidBody(_ configuration: Configuration, foreground: Color, isBare: Bool)
     -> some View
   {
@@ -108,31 +111,35 @@ public struct InspectorButtonStyle: ButtonStyle {
     let glassTint: Color? =
       switch (isDestructive, isProminent) {
       case (true, true): Color.red
-      case (true, false): Color.red.opacity(0.18)
+      case (true, false): isBare ? nil : Color.red.opacity(0.18)
       case (false, true): tint ?? ds.colors.accent
       case (false, false): nil
       }
+    let diameter = buttonHeight ?? InspectorFluid.iconButtonSize
     return configuration.label
       .foregroundStyle(foreground)
       .padding(.horizontal, isIconOnly ? 0 : ds.spacing.inspectorFieldHorizontalPadding + 2)
-      .padding(.vertical, isIconOnly ? 0 : ds.spacing.inspectorFieldVerticalPadding)
-      .frame(width: isIconOnly ? 24 : nil, height: isIconOnly ? 22 : nil)
-      .contentShape(Capsule())
-      .modifier(FluidButtonSurface(isBare: isBare, tint: glassTint))
+      .padding(
+        .vertical,
+        isIconOnly || buttonHeight != nil ? 0 : ds.spacing.inspectorFieldVerticalPadding)
+      .frame(width: isIconOnly ? diameter : nil, height: isIconOnly ? diameter : buttonHeight)
+      .contentShape(isIconOnly ? AnyShape(Circle()) : AnyShape(Capsule()))
+      .modifier(FluidButtonSurface(isIconOnly: isIconOnly, tint: glassTint))
       .scaleEffect(configuration.isPressed ? 0.94 : 1)
       .animation(InspectorFluid.quick, value: configuration.isPressed)
   }
 }
 
+/// A button's glass: a circle for an icon, a capsule for a label.
 private struct FluidButtonSurface: ViewModifier {
-  let isBare: Bool
+  let isIconOnly: Bool
   let tint: Color?
 
   func body(content: Content) -> some View {
-    if isBare {
-      content
+    if isIconOnly, #available(macOS 26, iOS 26, *) {
+      content.glassEffect(.regular.tint(tint).interactive(), in: Circle())
     } else {
-      content.inspectorGlass(.field, tint: tint, interactive: true, classic: nil)
+      content.inspectorGlass(.round, tint: tint, interactive: true, classic: nil)
     }
   }
 }

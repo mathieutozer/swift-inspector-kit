@@ -203,8 +203,12 @@ public struct InspectorPickerField<ID: Hashable>: View {
   /// exactly; a host's field's own width, the card sitting flush below it. The grid fits as
   /// many columns as that width allows, or the host's `columns`.
   private var cardWidth: CGFloat {
-    field == nil ? pillWidth + 2 * Self.popoverInset : pillWidth
+    max(field == nil ? pillWidth + 2 * Self.popoverInset : pillWidth, Self.minimumCardWidth)
   }
+
+  /// The narrowest the card gets, however narrow the pill: room for the search field and a
+  /// few cells a row, so a picker in a tight row doesn't open a one-column strip.
+  static var minimumCardWidth: CGFloat { 220 }
 
   /// The gap between a host's field and the card below or above it.
   static var fieldGap: CGFloat { 8 }
@@ -369,6 +373,7 @@ public struct InspectorPickerField<ID: Hashable>: View {
 struct InspectorPickerPillVisual: View {
   let visual: InspectorPickerVisual
   @Environment(\.design) private var ds
+  @Environment(\.inspectorStyle) private var style
 
   var body: some View {
     switch visual {
@@ -382,7 +387,8 @@ struct InspectorPickerPillVisual: View {
           }
         }
         .frame(width: 22, height: 16)
-        .clipShape(RoundedRectangle(cornerRadius: 2))
+        // Fluid: concentric with the capsule pill it sits 3pt inside, so a capsule too.
+        .clipShape(RoundedRectangle(cornerRadius: style.isFluid ? 8 : 2, style: .continuous))
     case .swatch(let color):
       Circle()
         .fill(color)

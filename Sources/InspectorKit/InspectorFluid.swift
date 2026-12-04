@@ -39,11 +39,24 @@ extension EnvironmentValues {
   @Entry public var inspectorStyle: InspectorStyle = .automatic
 }
 
+extension EnvironmentValues {
+  /// The height of the fluid look's buttons (`InspectorButton`, `GenerateButton`); `nil` for
+  /// each button's own. Classic buttons keep their own height.
+  @Entry public var inspectorButtonHeight: CGFloat? = nil
+}
+
 extension View {
   /// Draws the InspectorKit controls in this view in `style` (to compare the looks side by
   /// side, or to keep a host classic). Fluid still needs macOS 26.
   public func inspectorStyle(_ style: InspectorStyle) -> some View {
     environment(\.inspectorStyle, style)
+  }
+
+  /// Makes the fluid look's buttons in this view `height` tall, so a row of them lines up
+  /// with something taller (an engine circle): an icon-only button becomes a circle that
+  /// wide, a labelled one a capsule that tall. Classic buttons keep their own height.
+  public func inspectorButtonHeight(_ height: CGFloat?) -> some View {
+    environment(\.inspectorButtonHeight, height)
   }
 }
 
@@ -63,6 +76,10 @@ enum InspectorFluid {
   static let tileRadius: CGFloat = 10
   /// A popover card's corners.
   static let cardRadius: CGFloat = 22
+  /// An icon-only button's diameter.
+  static let iconButtonSize: CGFloat = 22
+  /// A `GenerateButton`'s height.
+  static let generateHeight: CGFloat = 24
 
   static let spring = Animation.spring(duration: 0.45, bounce: 0.28)
   static let quick = Animation.spring(duration: 0.26, bounce: 0.2)

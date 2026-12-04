@@ -8,7 +8,8 @@ import DesignSystem
 import SwiftUI
 
 /// Consistent generate/apply button used at the bottom of every pane.
-/// Always `.borderedProminent.controlSize(.small)` with full-width label.
+/// `.borderedProminent.controlSize(.small)` with a full-width label; in the fluid look, a
+/// capsule of accent-tinted glass.
 public struct GenerateButton: View {
   let label: String
   let icon: String
@@ -49,23 +50,49 @@ public struct GenerateButton: View {
       Label(label, systemImage: icon)
         .frame(maxWidth: .infinity)
     }
-    .modifier(GenerateButtonStyle())
+    .modifier(GenerateButtonStyle(tint: tint))
     .tint(tint)
     .controlSize(.small)
     .disabled(disabled)
   }
 }
 
-/// `.borderedProminent`, or Liquid Glass's prominent button in the fluid look.
+/// `.borderedProminent`, or (in the fluid look) a capsule of glass tinted with the accent, as
+/// tall as `inspectorButtonHeight` or `InspectorFluid.generateHeight`.
 private struct GenerateButtonStyle: ViewModifier {
+  let tint: Color?
   @Environment(\.inspectorStyle) private var style
 
   func body(content: Content) -> some View {
-    if style.isFluid, #available(macOS 26, iOS 26, *) {
-      content.buttonStyle(.glassProminent)
+    if style.isFluid {
+      content.buttonStyle(FluidGenerateStyle(tint: tint))
     } else {
       content.buttonStyle(.borderedProminent)
     }
+  }
+}
+
+/// The fluid `GenerateButton`: tinted glass with a white label; plain glass with a faint
+/// label while it can't run. Presses in and springs back.
+private struct FluidGenerateStyle: ButtonStyle {
+  let tint: Color?
+  @Environment(\.design) private var ds
+  @Environment(\.isEnabled) private var isEnabled
+  @Environment(\.inspectorButtonHeight) private var height
+
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .font(ds.typography.inspectorText.weight(.semibold))
+      .foregroundStyle(isEnabled ? Color.white : ds.colors.textTertiary)
+      .padding(.horizontal, ds.spacing.inspectorFieldHorizontalPadding + 4)
+      .frame(height: height ?? InspectorFluid.generateHeight)
+      .contentShape(Capsule())
+      .inspectorGlass(
+        .round, tint: isEnabled ? (tint ?? ds.colors.accent) : nil, interactive: isEnabled,
+        classic: nil
+      )
+      .scaleEffect(configuration.isPressed ? 0.96 : 1)
+      .animation(InspectorFluid.quick, value: configuration.isPressed)
   }
 }
 
