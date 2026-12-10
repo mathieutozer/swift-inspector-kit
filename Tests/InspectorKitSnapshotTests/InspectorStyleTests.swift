@@ -39,3 +39,20 @@ import XCTest
     XCTAssertEqual(plain.foreground, ds.colors.textPrimary)
   }
 }
+
+/// A chosen bead's glow stays small (FB-1544: the old 7pt halo bled past a sidebar row and was
+/// clipped).
+@MainActor final class InspectorChosenGlowTests: XCTestCase {
+  func testChosenGlowIsSubtle() {
+    XCTAssertLessThanOrEqual(InspectorFluid.chosenGlowOpacity, 0.3)
+    XCTAssertLessThanOrEqual(InspectorFluid.chosenGlowRadius, 3)
+  }
+
+  /// Hosts reserve `chosenGlowReach` around a chosen control; it covers the blur and the drop.
+  func testChosenGlowReachCoversBlurAndDrop() {
+    XCTAssertEqual(
+      InspectorStyle.chosenGlowReach,
+      InspectorFluid.chosenGlowRadius * InspectorFluid.glow + InspectorFluid.chosenGlowDrop)
+    XCTAssertLessThanOrEqual(InspectorStyle.chosenGlowReach, 4)
+  }
+}

@@ -32,6 +32,13 @@ public enum InspectorStyle: Sendable, Hashable {
   public var isFluid: Bool {
     self != .classic && Self.isFluidAvailable
   }
+
+  /// How far a chosen control's glow (a toggle chip or segment that's on) reaches past its
+  /// edge, in points. A host that clips its rows (a sidebar `List`) leaves this much room
+  /// around such a control so the glow isn't cut off.
+  public static var chosenGlowReach: CGFloat {
+    InspectorFluid.chosenGlowRadius * InspectorFluid.glow + InspectorFluid.chosenGlowDrop
+  }
 }
 
 extension EnvironmentValues {
@@ -68,6 +75,11 @@ enum InspectorFluid {
   static let depth: Double = 1
   /// How much chosen things glow (0 is none).
   static let glow: Double = 1
+  /// A chosen bead's glow: a soft accent halo, kept small enough to stay inside a compact row
+  /// (FB-1544: 0.45 / 7pt / 2pt bled past a sidebar row and got clipped).
+  static let chosenGlowOpacity: Double = 0.25
+  static let chosenGlowRadius: CGFloat = 3
+  static let chosenGlowDrop: CGFloat = 1
   /// A capsule: wide enough a radius that any control's corners meet.
   static let round: CGFloat = 1000
   /// A multi-line text well's corners.
@@ -282,7 +294,9 @@ private struct InspectorRaised<S: InsettableShape>: ViewModifier {
         )
         .allowsHitTesting(false)
       }
-      .shadow(color: isOn ? tint.opacity(0.45 * min(1, glow)) : .clear, radius: 7 * glow, y: 2)
+      .shadow(
+        color: isOn ? tint.opacity(InspectorFluid.chosenGlowOpacity * min(1, glow)) : .clear,
+        radius: InspectorFluid.chosenGlowRadius * glow, y: InspectorFluid.chosenGlowDrop)
   }
 }
 
