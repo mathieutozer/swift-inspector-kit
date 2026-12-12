@@ -1,6 +1,12 @@
 import DesignSystem
 import SwiftUI
 
+/// The chromeless stepper's size, which a field holding one fits itself around.
+enum InspectorStepperMetrics {
+  /// The two chevrons' combined height.
+  static let height: CGFloat = 20
+}
+
 /// A chromeless stepper — vertical ^ / v chevrons without any bezel.
 ///
 /// ## Why not style the native `Stepper`?
@@ -84,7 +90,7 @@ public struct InspectorStepper<Value>: View where Value: Comparable & Strideable
         onPressChange: handleDecrementPress
       )
     }
-    .frame(width: 12, height: 20)
+    .frame(width: 12, height: InspectorStepperMetrics.height)
     .contentShape(Rectangle())
     // Accessibility – mirrors SwiftUI.Stepper adjustable behavior
     .accessibilityElement(children: .ignore)

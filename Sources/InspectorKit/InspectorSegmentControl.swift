@@ -40,13 +40,19 @@ public struct InspectorSegmentControl<T: Hashable, Content: View>: View {
   }
 
   public var body: some View {
-    if style.isFluid && !InspectorMetrics.isTouch {
-      InspectorFluidSegments(
-        selection: selection, options: options, onSelect: { selection = $0 }
-      ) { option, _ in content(option) }
-    } else {
-      classic
+    Group {
+      if style.isFluid && !InspectorMetrics.isTouch {
+        InspectorFluidSegments(
+          selection: selection, options: options, onSelect: { selection = $0 }
+        ) { option, _ in content(option) }
+      } else {
+        classic
+      }
     }
+    // On the Mac at least `inspectorControlHeight`, the height of the dropdowns, picker
+    // pills and stepper fields in the rows around it (FB-1603: it hugged its labels and
+    // drew shorter). A host that frames it taller (a tab bar) still gets its own height.
+    .frame(minHeight: InspectorMetrics.isTouch ? nil : ds.spacing.inspectorControlHeight)
   }
 
   private var classic: some View {

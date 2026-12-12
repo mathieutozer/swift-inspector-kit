@@ -115,7 +115,7 @@ public struct DragStepperField: View {
     .frame(minHeight: ds.spacing.inspectorFieldContentMinHeight)
     .padding(.leading, ds.spacing.inspectorFieldHorizontalPadding)
     .padding(.trailing, showStepper ? 3 : ds.spacing.inspectorFieldHorizontalPadding)
-    .padding(.vertical, ds.spacing.inspectorFieldVerticalPadding)
+    .padding(.vertical, verticalPadding)
     .inspectorWell(classic: ds.colors.inspectorFieldBackground)
     .inspectorFocusRing(textFieldFocused)
     .contentShape(Rectangle())
@@ -142,6 +142,16 @@ public struct DragStepperField: View {
         #endif
       }
     }
+  }
+
+  /// The field's top and bottom padding. With a stepper on the Mac, its chevrons are taller
+  /// than the value, so the padding shrinks to keep the field at `inspectorControlHeight`,
+  /// level with the dropdowns and segmented controls beside it (FB-1603).
+  private var verticalPadding: CGFloat {
+    guard showStepper, !InspectorMetrics.isTouch else {
+      return ds.spacing.inspectorFieldVerticalPadding
+    }
+    return max(0, (ds.spacing.inspectorControlHeight - InspectorStepperMetrics.height) / 2)
   }
 
   // MARK: - Label (drag-to-scrub target)
