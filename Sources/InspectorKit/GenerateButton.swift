@@ -1,25 +1,26 @@
+import DesignSystem
+import SwiftUI
+
 #if canImport(AppKit)
   import AppKit
 #endif
 #if canImport(UIKit)
   import UIKit
 #endif
-import DesignSystem
-import SwiftUI
 
 /// Consistent generate/apply button used at the bottom of every pane.
 /// `.borderedProminent.controlSize(.small)` with a full-width label; in the fluid look, a
 /// capsule of accent-tinted glass.
 public struct GenerateButton: View {
   let label: String
-  let icon: String
+  let icon: String?
   var tint: Color?
   var disabled: Bool = false
   let action: () -> Void
 
   public init(
     label: String,
-    icon: String,
+    icon: String? = nil,
     tint: Color? = nil,
     disabled: Bool = false,
     action: @escaping () -> Void
@@ -29,6 +30,11 @@ public struct GenerateButton: View {
     self.tint = tint
     self.disabled = disabled
     self.action = action
+  }
+
+  static func resolvedIcon(_ icon: String?) -> String? {
+    guard let icon, !icon.isEmpty else { return nil }
+    return icon
   }
 
   public var body: some View {
@@ -47,8 +53,14 @@ public struct GenerateButton: View {
         action()
       }
     } label: {
-      Label(label, systemImage: icon)
-        .frame(maxWidth: .infinity)
+      Group {
+        if let icon = Self.resolvedIcon(icon) {
+          Label(label, systemImage: icon)
+        } else {
+          Text(label)
+        }
+      }
+      .frame(maxWidth: .infinity)
     }
     .modifier(GenerateButtonStyle(tint: tint))
     .tint(tint)
