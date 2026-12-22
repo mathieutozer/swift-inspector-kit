@@ -47,6 +47,28 @@ InspectorSection("Size") {
 | Lists | `InspectorReorderable`, `ReferenceTile`, `ReferenceAddTile` |
 | Canvas | `CanvasGlassButton`, `InspectorPopout` |
 
+## Aligned fields
+
+Place rows in the same content width. A single field spans both value columns.
+For a pair, pass the label and each control as separate children. The label
+wraps as needed, and the controls move below it when space runs out.
+
+```swift
+InspectorGroup {
+  InspectorColumns {
+    InspectorLabel("Position")
+    TextField("X", text: $x)
+    TextField("Y", text: $y)
+  }
+  InspectorFieldRow("Name") {
+    TextField("Name", text: $name)
+  }
+}
+```
+
+Use `minimumFieldWidth` for a composite field with a known minimum size.
+The enclosing inspector owns the outer margins.
+
 ## Example app
 
 `Example/` is a macOS app that shows many of the components with live state, including an
