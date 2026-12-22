@@ -8,8 +8,8 @@ struct InspectorColumnsTests {
   func fieldsShareBothEdges(content: CGFloat) {
     let columns = InspectorColumns.Tracks(width: content)
     let gap = InspectorColumns.gap
-    #expect(columns.label >= 74 && columns.label <= 128)
-    #expect(columns.value >= 248)
+    #expect(columns.label >= 94 && columns.label <= 128)
+    #expect(columns.value >= InspectorColumns.minimumValueWidth)
     #expect(columns.pair >= 100)
     #expect(columns.pair * 2 + gap == columns.value)
     #expect(columns.label + gap + columns.value == content)

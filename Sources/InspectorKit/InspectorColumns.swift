@@ -8,7 +8,7 @@ public struct InspectorColumns: Layout {
   public init() {}
 
   public static let gap: CGFloat = 8
-  public static let minimumValueWidth: CGFloat = 248
+  public static let minimumValueWidth: CGFloat = 216
 
   struct Tracks: Equatable {
     let label: CGFloat
@@ -16,8 +16,7 @@ public struct InspectorColumns: Layout {
     let pair: CGFloat
 
     init(width: CGFloat) {
-      // Colour wells have a fixed hex field. Leave space for the whole percentage at the
-      // narrow Mac width, reducing the label track consistently across *all* rows.
+      // Reserve room for two compact fields and keep the label accessories together.
       let preferred = min(128, max(94, (width * 0.29).rounded()))
       label = min(width * 0.4, preferred, max(74, width - gap - minimumValueWidth))
       value = max(0, width - label - gap)
