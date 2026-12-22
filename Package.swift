@@ -6,6 +6,7 @@ let package = Package(
   name: "InspectorKit",
   platforms: [
     .macOS(.v15),
+    .visionOS(.v2),
     .iOS(.v17),
   ],
   products: [
@@ -15,7 +16,7 @@ let package = Package(
     )
   ],
   dependencies: [
-    .package(url: "https://github.com/mathieutozer/swift-design-system.git", from: "0.1.0"),
+    .package(url: "https://github.com/mathieutozer/swift-design-system.git", from: "0.1.1"),
     .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", from: "1.19.2"),
   ],
   targets: [

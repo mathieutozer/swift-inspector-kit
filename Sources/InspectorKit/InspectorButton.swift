@@ -136,11 +136,15 @@ private struct FluidButtonSurface: ViewModifier {
   let tint: Color?
 
   func body(content: Content) -> some View {
+    #if os(visionOS)
+    content.inspectorGlass(.round, tint: tint, interactive: true, classic: nil)
+    #else
     if isIconOnly, #available(macOS 26, iOS 26, *) {
       content.glassEffect(.regular.tint(tint).interactive(), in: Circle())
     } else {
       content.inspectorGlass(.round, tint: tint, interactive: true, classic: nil)
     }
+    #endif
   }
 }
 

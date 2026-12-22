@@ -311,6 +311,13 @@ private struct InspectorGlassModifier: ViewModifier {
   func body(content: Content) -> some View {
     let fluid = style.isFluid
     let shape = corner.shape(ds, fluid: fluid)
+    #if os(visionOS)
+    if let classic {
+      content.background(shape.fill(classic))
+    } else {
+      content
+    }
+    #else
     if fluid, #available(macOS 26, iOS 26, *) {
       content.glassEffect(.regular.tint(tint).interactive(interactive), in: shape)
     } else if let classic {
@@ -318,6 +325,7 @@ private struct InspectorGlassModifier: ViewModifier {
     } else {
       content
     }
+    #endif
   }
 }
 
@@ -380,11 +388,15 @@ public struct InspectorGlassGroup<Content: View>: View {
   }
 
   public var body: some View {
+    #if os(visionOS)
+    content
+    #else
     if style.isFluid, #available(macOS 26, iOS 26, *) {
       GlassEffectContainer(spacing: spacing) { content }
     } else {
       content
     }
+    #endif
   }
 }
 

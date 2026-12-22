@@ -9,7 +9,7 @@ import SwiftUI
 public enum InspectorMetrics {
   /// `true` on iOS and iPadOS.
   public static var isTouch: Bool {
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     true
     #else
     false

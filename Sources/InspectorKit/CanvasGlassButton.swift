@@ -26,6 +26,7 @@ public enum CanvasGlassVariant: Hashable {
   case light    // Over dark imagery
   case neutral  // Minimal tint, more transparent
 
+  #if !os(visionOS)
   // Real Liquid Glass using SwiftUI's glass APIs (macOS 26 / iOS 26)
   @available(macOS 26, iOS 26, *)
   var liquidGlass: Glass {
@@ -48,6 +49,8 @@ public enum CanvasGlassVariant: Hashable {
     case .neutral: Glass.clear
     }
   }
+
+  #endif
 
   // Fallback colors for <26
   var fallbackTint: Color {
@@ -89,13 +92,19 @@ public struct CanvasGlassCircleBackground: View {
   }
 
   public var body: some View {
+    #if os(visionOS)
+    Circle().fill(.clear).frame(width: size.diameter, height: size.diameter)
+      .glassBackgroundEffect(in: Circle())
+    #else
     if #available(macOS 26, iOS 26, *) {
       liquidGlassBackground
     } else {
       legacyMaterialBackground
     }
+    #endif
   }
 
+  #if !os(visionOS)
   // MARK: Liquid Glass (macOS 26+)
 
   @available(macOS 26, iOS 26, *)
@@ -119,6 +128,7 @@ public struct CanvasGlassCircleBackground: View {
 
   // MARK: Legacy Fallback (<26)
 
+  #endif
   private var legacyMaterialBackground: some View {
     let d = size.diameter
     return ZStack {
@@ -180,6 +190,14 @@ public struct GlassCircleButtonStyle: ButtonStyle {
 
   public func makeBody(configuration: Configuration) -> some View {
     Group {
+      #if os(visionOS)
+      configuration.label
+        .font(.system(size: size.iconSize, weight: .medium))
+        .foregroundStyle(variant.foreground)
+        .frame(width: size.diameter, height: size.diameter)
+        .glassBackgroundEffect(in: Circle())
+        .scaleEffect(configuration.isPressed ? 0.92 : 1)
+      #else
       if #available(macOS 26, iOS 26, *) {
         ZStack {
           configuration.label
@@ -212,6 +230,7 @@ public struct GlassCircleButtonStyle: ButtonStyle {
         .onHover { isHovered = $0 }
         .opacity(configuration.isPressed ? 0.92 : 1.0)
       }
+      #endif
     }
   }
 }
