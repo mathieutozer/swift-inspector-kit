@@ -6,13 +6,13 @@ tag inputs, reorderable lists and more. Built on
 [DesignSystem](https://github.com/mathieutozer/swift-design-system) for colors, typography
 and spacing, so every inspector in an app looks the same.
 
-Requires Swift 6 and macOS 15 or iOS 17. The library is developed and tested on macOS;
+Requires Swift 6 and macOS 15, iOS 17 or visionOS 2. The library is developed and tested on macOS;
 some controls are macOS-first.
 
 ## Installation
 
 ```swift
-.package(url: "https://github.com/mathieutozer/swift-inspector-kit.git", from: "0.1.0"),
+.package(url: "https://github.com/mathieutozer/swift-inspector-kit.git", from: "0.4.0"),
 ```
 
 ```swift
@@ -37,8 +37,8 @@ InspectorSection("Size") {
 
 | Area | Components |
 | --- | --- |
-| Structure | `InspectorSection`, `InspectorGroup`, `SubsectionHeader`, `InspectorRow`, `InspectorLabel` |
-| Numbers | `SliderRow`, `IntSliderRow`, `StepperRow`, `InspectorStepper`, `GaugeRow`, `DragStepperField` |
+| Structure | `InspectorColumns`, `InspectorFieldRow`, `InspectorDisclosureSection`, `InspectorSection`, `InspectorGroup`, `SubsectionHeader`, `InspectorRow`, `InspectorLabel` |
+| Numbers | `SliderRow`, `IntSliderRow`, `StepperRow`, `InspectorStepper`, `GaugeRow`, `DragStepperField`, `InspectorActionStepperField` |
 | Geometry | `DimensionFields`, `CornerFields`, `TransformFields` |
 | Color and fill | `ColorPanel`, `ColorFillRow`, `FillEditorColor`, `FillEditorGradient`, `FillEditorImage`, `BlendModeOpacityRow`, `LayerStyleRow` |
 | Text | `TextFieldRow`, `InspectorTextField`, `DebouncedTextEditor`, `InspectorTagInput` |
@@ -68,6 +68,21 @@ InspectorGroup {
 
 Use `minimumFieldWidth` for a composite field with a known minimum size.
 The enclosing inspector owns the outer margins.
+
+Use `InspectorDisclosureSection` to collapse a group of fields. Pass an
+`isExpanded` binding to control the disclosure from the enclosing view.
+For an integer with a related action, `InspectorActionStepperField` lets
+the user click the icon to perform the action or drag it to adjust the number.
+
+```swift
+InspectorDisclosureSection("Variation") {
+  InspectorFieldRow("Seed") {
+    InspectorActionStepperField("Randomize", icon: "dice", value: $seed, range: 0...999) {
+      seed = Int.random(in: 0...999)
+    }
+  }
+}
+```
 
 ## Example app
 
