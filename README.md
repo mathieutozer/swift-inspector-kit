@@ -84,6 +84,24 @@ InspectorDisclosureSection("Variation") {
 }
 ```
 
+## Scrubbing
+
+`DragStepperField` and `InspectorNumberPill` show each scrubbed value as the pointer moves, but
+write their binding at most once per frame, skip a value the binding already has, and write the
+last value when the drag ends. A host whose binding redraws or saves something heavy gets fewer
+writes, and a fine (⌥) scrub that hasn't moved a whole step writes nothing. Change the interval
+with `.inspectorScrubWriteInterval(_:)` (`.zero` writes every change).
+
+A host that brackets a scrub with its own drag observer (a `simultaneousGesture`, for one undo
+step) sees its drag end before the field writes that last value, so it should close the bracket
+on the next main-actor turn:
+
+```swift
+.simultaneousGesture(DragGesture(minimumDistance: 0).onEnded { _ in
+  Task { @MainActor in endUndoGroup() }
+})
+```
+
 ## Example app
 
 `Example/` is a macOS app that shows many of the components with live state, including an

@@ -259,7 +259,8 @@ public struct InspectorStepperRow: View {
 // MARK: - Controls
 
 /// A number as a pill: a short label ("W") and the value, which scrubs when dragged sideways
-/// and takes the number pad when tapped.
+/// and takes the number pad when tapped. A scrub writes the binding at most once per frame
+/// (`inspectorScrubWriteInterval`), and its last value when the drag ends.
 public struct InspectorNumberPill: View {
   private let label: String
   private let symbol: String?
@@ -270,8 +271,10 @@ public struct InspectorNumberPill: View {
   private let suffix: String
   @State private var text = ""
   @State private var dragStart: Double?
+  @State private var scrubWrites = ScrubWriteCoalescer<Double>()
   @FocusState private var isFocused: Bool
   @Environment(\.design) private var ds
+  @Environment(\.inspectorScrubWriteInterval) private var scrubWriteInterval
 
   public init(
     _ label: String, value: Binding<Double>, range: ClosedRange<Double>, step: Double = 1,
@@ -321,13 +324,24 @@ public struct InspectorNumberPill: View {
         .onChanged { drag in
           guard !isFocused else { return }
           let start = dragStart ?? value
+          if dragStart == nil { scrubWrites.begin(from: start) }
           dragStart = start
           let steps = (drag.translation.width / 4).rounded()
-          value = min(max(start + steps * step, range.lowerBound), range.upperBound)
+          let scrubbed = min(max(start + steps * step, range.lowerBound), range.upperBound)
+          text = display(scrubbed)
+          let binding = $value
+          scrubWrites.submit(scrubbed, interval: scrubWriteInterval) { binding.wrappedValue = $0 }
         }
-        .onEnded { _ in dragStart = nil })
+        .onEnded { _ in endScrub() })
     .onAppear { text = display(value) }
+    .onDisappear { if dragStart != nil { endScrub() } }
     .onChange(of: value) { _, newValue in if !isFocused { text = display(newValue) } }
+  }
+
+  /// The drag ended: the last scrubbed value is written now, if it hasn't been yet.
+  private func endScrub() {
+    scrubWrites.finish()
+    dragStart = nil
   }
 
   private func display(_ value: Double) -> String {

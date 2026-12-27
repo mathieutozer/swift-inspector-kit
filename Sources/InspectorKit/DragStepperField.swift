@@ -11,6 +11,12 @@ import SwiftUI
 /// - Dragging the label horizontally increments/decrements the value.
 /// - The value is always an editable text field — Tab moves between fields.
 /// - When the label is empty, the entire pill supports drag-to-scrub.
+/// - A scrub shows each new value at once but writes the binding at most once per frame
+///   (`inspectorScrubWriteInterval`), skipping repeats, and writes the last value on release.
+///   A host that watches the drag alongside the field (a `simultaneousGesture` bracketing the
+///   scrub as one undo step) should close its bracket on the next main-actor turn after its
+///   `onEnded`: SwiftUI ends the host's gesture first, and the field writes its last value in
+///   its own.
 ///
 /// ```swift
 /// DragStepperField(label: "W", value: $width, range: 1...4096)
@@ -33,8 +39,10 @@ public struct DragStepperField: View {
   var decimals: Int = 0
 
   @Environment(\.design) var ds
+  @Environment(\.inspectorScrubWriteInterval) private var scrubWriteInterval
   @State private var editText = ""
   @State private var dragStartValue: Int?
+  @State private var scrubWrites = ScrubWriteCoalescer<Int>()
   /// Set by Esc so the blur that follows restores the value instead of committing the text.
   @State private var cancelsEdit = false
   @FocusState private var textFieldFocused: Bool
@@ -127,7 +135,7 @@ public struct DragStepperField: View {
           .gesture(
             DragGesture(minimumDistance: 1)
               .onChanged { scrub(by: $0.translation.width) }
-              .onEnded { _ in dragStartValue = nil }
+              .onEnded { _ in endScrub() }
           )
       }
     }
@@ -142,6 +150,8 @@ public struct DragStepperField: View {
         #endif
       }
     }
+    // A field that goes away mid-scrub still hands its last value over.
+    .onDisappear { if dragStartValue != nil { endScrub() } }
   }
 
   /// The field's top and bottom padding. With a stepper on the Mac, its chevrons are taller
@@ -174,16 +184,18 @@ public struct DragStepperField: View {
       .gesture(
         DragGesture(minimumDistance: 1)
           .onChanged { scrub(by: $0.translation.width) }
-          .onEnded { _ in
-            dragStartValue = nil
-          }
+          .onEnded { _ in endScrub() }
       )
   }
 
   /// Applies a drag-to-scrub translation from the drag's start value: one `scrubStep` per two
-  /// points, ×5 with ⇧ and ×0.2 with ⌥ held (macOS).
+  /// points, ×5 with ⇧ and ×0.2 with ⌥ held (macOS). The field shows the new value at once;
+  /// the binding gets it through `scrubWrites`, at most once per `scrubWriteInterval`.
   private func scrub(by translation: CGFloat) {
-    if dragStartValue == nil { dragStartValue = value }
+    if dragStartValue == nil {
+      dragStartValue = value
+      scrubWrites.begin(from: value)
+    }
     guard let start = dragStartValue else { return }
     var multiplier: CGFloat = 1
     #if os(macOS)
@@ -191,7 +203,16 @@ public struct DragStepperField: View {
       if flags.contains(.shift) { multiplier = 5 } else if flags.contains(.option) { multiplier = 0.2 }
     #endif
     let delta = Int(translation / 2 * multiplier) * (scrubStep ?? step)
-    value = min(max(start + delta, range.lowerBound), range.upperBound)
+    let scrubbed = min(max(start + delta, range.lowerBound), range.upperBound)
+    editText = textFieldFocused ? formatted(scrubbed) : "\(formatted(scrubbed))\(suffix)"
+    let binding = $value
+    scrubWrites.submit(scrubbed, interval: scrubWriteInterval) { binding.wrappedValue = $0 }
+  }
+
+  /// The drag ended: the last scrubbed value is written now, if it hasn't been yet.
+  private func endScrub() {
+    scrubWrites.finish()
+    dragStartValue = nil
   }
 
   // MARK: - Value (always-present text field)
